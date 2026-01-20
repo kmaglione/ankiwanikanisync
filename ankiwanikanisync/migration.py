@@ -6,6 +6,7 @@ from anki.cards import Card
 from anki.collection import OpChangesWithCount, SearchNode
 from anki.consts import CARD_TYPE_NEW
 from anki.notes import Note
+from aqt import mw
 
 from .collection import WKCard, WKNote, search_node, wk_col
 from .utils import collection_op, report_progress
@@ -65,9 +66,14 @@ class Migrator:
     def do_migrate(self) -> OpChangesWithCount:
         self.migrate_notes()
 
-        result = OpChangesWithCount()
+        result = wk_col.update_suspended_cards()
         result.changes.card = True
-        result.count = self.changes
+        result.count += self.changes
+
+        @mw.taskman.run_on_main
+        def cb():
+            wk_col.update_current_level_op()
+
         return result
 
     def find_notes(self) -> Generator[Note]:

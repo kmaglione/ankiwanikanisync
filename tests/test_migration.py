@@ -15,8 +15,8 @@ from anki.consts import (
     CARD_TYPE_NEW,
     CARD_TYPE_REV,
     QUEUE_TYPE_LRN,
+    QUEUE_TYPE_NEW,
     QUEUE_TYPE_REV,
-    QUEUE_TYPE_SUSPENDED,
 )
 from aqt.qt import QAction
 from pytest import approx
@@ -25,7 +25,7 @@ from pytest_mock import MockerFixture
 from ankiwanikanisync.types import WKMeaning
 
 from .fixtures import SubSession
-from .utils import fixture_path, get_note, lazy, pending_ops_complete
+from .utils import SaveAttr, fixture_path, get_note, lazy, pending_ops_complete
 
 if TYPE_CHECKING:
     from ankiwanikanisync.collection import WKCollection
@@ -39,11 +39,14 @@ def meaning(meaning: str, primary: bool = True) -> WKMeaning:
 async def test_migration_migrate(
     add_finalizer: Callable[[Callable[[], None]], None],
     mocker: MockerFixture,
+    save_attr: SaveAttr,
     session_mock: SubSession,
-    wk_col: WKCollection,
     subtests: pytest.Subtests,
     tools_menu: dict[str, QAction],
+    wk_col: WKCollection,
 ):
+    save_attr(lazy.config, "_current_level")
+
     radical1 = session_mock.add_subject(
         "radical",
         characters="口",
@@ -295,7 +298,7 @@ async def test_migration_migrate(
                 "ivl": 0,
                 "lapses": 0,
                 "left": 0,
-                "queue": QUEUE_TYPE_SUSPENDED,
+                "queue": QUEUE_TYPE_NEW,
                 "reps": 0,
                 "stats": {"latest_review": 0, "revlog": []},
                 "type": CARD_TYPE_NEW,
@@ -308,7 +311,7 @@ async def test_migration_migrate(
                 "ivl": 0,
                 "lapses": 0,
                 "left": 0,
-                "queue": QUEUE_TYPE_SUSPENDED,
+                "queue": QUEUE_TYPE_NEW,
                 "reps": 0,
                 "stats": {"latest_review": 0, "revlog": []},
                 "type": CARD_TYPE_NEW,
@@ -319,7 +322,7 @@ async def test_migration_migrate(
                 "ivl": 0,
                 "lapses": 0,
                 "left": 0,
-                "queue": QUEUE_TYPE_SUSPENDED,
+                "queue": QUEUE_TYPE_NEW,
                 "reps": 0,
                 "stats": {"latest_review": 0, "revlog": []},
                 "type": CARD_TYPE_NEW,
@@ -355,6 +358,7 @@ async def test_migration_migrate(
     }
 
     with subtests.test("Test migration results"):
+        assert lazy.config._current_level == 4
         for name, note in notes.items():
             for card in note.cards():
                 assert EXPECTED[name][card.ord] == card_to_dict(card)
