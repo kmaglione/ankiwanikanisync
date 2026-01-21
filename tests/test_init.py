@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from pytest_mock import MockerFixture
 
-from .utils import SaveAttr, lazy
+from .utils import SaveAttr, get_dist_addon, lazy
 
 if TYPE_CHECKING:
     from ankiwanikanisync.collection import WKCollection
@@ -24,8 +24,12 @@ def test_version():
     with (root / "pyproject.toml").open("rb") as bf:
         pyproject = tomllib.load(bf)
 
+    with (get_dist_addon() / "manifest.json").open("r") as f:
+        manifest_json = json.load(f)
+
     assert __version__ == package_json["version"]
     assert __version__ == pyproject["project"]["version"]
+    assert __version__ == manifest_json["human_version"]
 
 
 def test_on_sync(mocker: MockerFixture, save_attr: SaveAttr, wk_col: WKCollection):

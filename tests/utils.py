@@ -235,6 +235,7 @@ class PartialDict[K, V](dict[K, V]):
     >>> [42, PartialDict({'a': 1})] == [42, {'b': 2}]
     False
     """
+
     def __le__(self, other: object) -> bool:
         if isinstance(other, dict):
             return self.items() <= other.items()
@@ -333,6 +334,7 @@ class CardMatcher:
     An assertion helper which returns true when compared against a Card object
     with the same ID as the one passed to the constructor.
     """
+
     def __init__(self, card: WKCard):
         self.card = card
 
@@ -345,6 +347,7 @@ class NoteMatcher:
     An assertion helper which returns true when compared against a Note object
     with the same ID as the one passed to the constructor.
     """
+
     def __init__(self, note: WKNote):
         self.note = note
 
@@ -476,6 +479,7 @@ class saving_attr[T]:
     ...     val
     42
     """
+
     def __init__(self, obj: object, attr: str):
         self._obj = obj
         self._attr = attr
@@ -507,6 +511,7 @@ class SaveAttr:
     >>> foo.foo, foo.bar
     (42, 12)
     """
+
     def __init__(self):
         self.saved = list[tuple[object, str, Any]]()
 
@@ -539,12 +544,14 @@ def step_stub(name: str) -> Step:
     return Step(name)
 
 
-def get_dist_fixtures() -> Path:
+def get_dist_addon() -> Path:
     import ankiwanikanisync
 
-    dist = Path(ankiwanikanisync.__file__).resolve().parent.parent
+    return Path(ankiwanikanisync.__file__).resolve().parent
 
-    fixtures = dist / "fixtures"
+
+def get_dist_fixtures() -> Path:
+    fixtures = get_dist_addon().parent / "fixtures"
     fixtures.mkdir(parents=True, exist_ok=True)
     return fixtures
 

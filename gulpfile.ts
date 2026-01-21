@@ -9,6 +9,7 @@ import { dest, lastRun, parallel, series, src, watch } from "gulp";
 import changed from "gulp-changed";
 import eslint from "gulp-eslint-new";
 import htmlhint from "gulp-htmlhint";
+import jsonEditor from "gulp-json-editor";
 import prettyError from "gulp-prettyerror";
 import gulpSass from "gulp-sass";
 import sourcemaps from "gulp-sourcemaps";
@@ -33,10 +34,10 @@ const files = {
     py_tests: [
         "tests/**/*.py",
     ],
+    manifest: "ankiwanikanisync/manifest.json",
     db: [
         "ankiwanikanisync/**/*.(json|csv|pickle).xz",
         "ankiwanikanisync/config.json",
-        "ankiwanikanisync/manifest.json",
         "ankiwanikanisync/py.typed",
     ],
     // Note: @(data) is a hack to get the correct glob root.
@@ -174,7 +175,22 @@ export function watch_scss() {
     return watch(files.scss, watchOpts, build_scss);
 }
 
-export function build_static() {
+export async function build_static() {
+    const package_json = JSON.parse(
+        await fs.readFile(
+            path.join(import.meta.dirname, "package.json"),
+            { encoding: "utf-8" }),
+    ) as Record<string, any>;
+
+    await pipeline(
+        src(files.manifest),
+        jsonEditor({
+            homepage: package_json.homepage as string,
+            human_version: package_json.version as string,
+        }),
+        dest(files.dist),
+    );
+
     return pipeline(
         src([
             ...files.html,
@@ -203,6 +219,7 @@ export function watch_static() {
     return watch([
         ...files.html,
         ...files.js,
+        files.manifest,
         ...files.media,
         ...files.db,
         ...files.py,
