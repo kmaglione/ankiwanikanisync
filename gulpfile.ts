@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
+import { pipeline } from "node:stream/promises";
 
 import { deleteAsync } from "del";
 import { dest, lastRun, parallel, series, src, watch } from "gulp";
@@ -64,28 +65,34 @@ const watchOpts = {
 };
 
 export function lint_eslint() {
-    return src([
-        ...files.html,
-        ...files.js,
-        ...files.ts,
-    ], { since: lastRun(lint_eslint) })
-        .pipe(prettyError())
-        .pipe(eslint())
-        .pipe(eslint.format())
-        .pipe(eslint.failAfterError());
+    return pipeline(
+        src([
+            ...files.html,
+            ...files.js,
+            ...files.ts,
+        ], { since: lastRun(lint_eslint) }),
+        prettyError(),
+        eslint(),
+        eslint.format(),
+        eslint.failAfterError(),
+    );
 }
 
 export function lint_htmlhint() {
-    return src(files.html, { since: lastRun(lint_htmlhint) })
-        .pipe(prettyError())
-        .pipe(htmlhint(".htmlhintrc"))
-        .pipe(htmlhint.failAfterError());
+    return pipeline(
+        src(files.html, { since: lastRun(lint_htmlhint) }),
+        prettyError(),
+        htmlhint(".htmlhintrc"),
+        htmlhint.failAfterError(),
+    );
 }
 
 export function lint_stylelint() {
-    return src(files.scss, { since: lastRun(lint_stylelint) })
-        .pipe(prettyError())
-        .pipe(stylelint({}));
+    return pipeline(
+        src(files.scss, { since: lastRun(lint_stylelint) }),
+        prettyError(),
+        stylelint({}),
+    );
 }
 
 export function lint_ruff() {
@@ -152,13 +159,15 @@ export function watch_zmypy() {
 export const lint = parallel(lint_eslint, lint_htmlhint, lint_ruff, lint_stylelint, lint_zmypy);
 
 export function build_scss() {
-    return src(files.scss)
-        .pipe(changed(files.dist, { extension: ".css" }))
-        .pipe(sourcemaps.init())
+    return pipeline(
+        src(files.scss),
+        changed(files.dist, { extension: ".css" }),
+        sourcemaps.init(),
         // eslint-disable-next-line @typescript-eslint/unbound-method
-        .pipe(sass().on("error", sass.logError))
-        .pipe(sourcemaps.write())
-        .pipe(dest(files.dist));
+        sass().on("error", sass.logError),
+        sourcemaps.write(),
+        dest(files.dist),
+    );
 }
 
 export function watch_scss() {
@@ -166,23 +175,28 @@ export function watch_scss() {
 }
 
 export function build_static() {
-    return src([
-        ...files.html,
-        ...files.js,
-        ...files.media,
-        ...files.db,
-        ...files.py,
-    ], { encoding: false })
-        .pipe(changed(files.dist))
-        .pipe(dest(files.dist));
+    return pipeline(
+        src([
+            ...files.html,
+            ...files.js,
+            ...files.media,
+            ...files.db,
+            ...files.py,
+        ], { encoding: false }),
+        changed(files.dist),
+        dest(files.dist),
+    );
 }
 
 export function build_tf() {
-    return src([
-        ...files.db,
-        ...files.py,
-    ]).pipe(changed(files.dist))
-        .pipe(dest(files.dist));
+    return pipeline(
+        src([
+            ...files.db,
+            ...files.py,
+        ]),
+        changed(files.dist),
+        dest(files.dist),
+    );
 }
 
 export function watch_static() {
@@ -218,9 +232,11 @@ export function export_js_assets() {
 }
 
 export function export_non_js_assets() {
-    return src(files.assets_non_js, { encoding: false })
-        .pipe(changed(files.assets_dist))
-        .pipe(dest(files.assets_dist));
+    return pipeline(
+        src(files.assets_non_js, { encoding: false }),
+        changed(files.assets_dist),
+        dest(files.assets_dist),
+    );
 }
 
 export const export_assets = parallel(
@@ -291,9 +307,11 @@ function shouldCompress(path: string): boolean {
 }
 
 export function export_zip() {
-    return src(`${files.dist}**/*`, { encoding: false })
-        .pipe(zip("ankiwanikanisync.zip", { compress: shouldCompress }))
-        .pipe(dest("./"));
+    return pipeline(
+        src(`${files.dist}**/*`, { encoding: false }),
+        zip("ankiwanikanisync.zip", { compress: shouldCompress }),
+        dest("./"),
+    );
 }
 
 export const dist = series(build, export_zip);
