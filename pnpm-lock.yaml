@@ -26,9 +26,6 @@ importers:
       '@types/gulp':
         specifier: ^4.0.18
         version: 4.0.18
-      '@types/gulp-changed':
-        specifier: ^0.0.39
-        version: 0.0.39
       '@types/gulp-htmlhint':
         specifier: ^4.0.4
         version: 4.0.4
@@ -1956,9 +1953,6 @@ packages:
 
   '@types/glob-stream@8.0.3':
     resolution: {integrity: sha512-vctgrT9AH/GK3TRaIbRUU0TZn12GBU4kzelZdPyJp1Sc8L/6Wrq21UrtN4+x4saqTg6COUIUtFV6JSYcVln/EQ==}
-
-  '@types/gulp-changed@0.0.39':
-    resolution: {integrity: sha512-iW/0E8aQAZIVD6OAK2azY/5JCH77y2OPIjnNrjfQHmE6k05+51ABfsPospkZm+3S0jHrKuJ7ucImRLvKaR61Hg==}
 
   '@types/gulp-htmlhint@4.0.4':
     resolution: {integrity: sha512-JsrJhmrpsjp1fTHG5r5mZWF6/gJq+3qIU+kPrrNXdd3U/oH3uwaesF3x1AAKncReBZrMwz8lO1RDKN1c/GeSxQ==}
@@ -9204,11 +9198,6 @@ snapshots:
       '@types/node': 25.0.6
       '@types/picomatch': 4.0.2
       '@types/streamx': 2.9.5
-
-  '@types/gulp-changed@0.0.39':
-    dependencies:
-      '@types/node': 25.0.6
-      '@types/vinyl': 2.0.12
 
   '@types/gulp-htmlhint@4.0.4':
     dependencies:

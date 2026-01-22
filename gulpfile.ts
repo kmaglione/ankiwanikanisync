@@ -6,7 +6,6 @@ import { pipeline } from "node:stream/promises";
 
 import { deleteAsync } from "del";
 import { dest, lastRun, parallel, series, src, watch } from "gulp";
-import changed from "gulp-changed";
 import eslint from "gulp-eslint-new";
 import htmlhint from "gulp-htmlhint";
 import jsonEditor from "gulp-json-editor";
@@ -17,6 +16,8 @@ import ts from "gulp-typescript";
 import zip from "gulp-zip-plus";
 import * as dartSass from "sass";
 
+import package_json from "./package.json" with { type: "json" };
+import { changed, newestMtime } from "./util/changed.ts";
 import { exec } from "./util/exec.ts";
 import { mungeSourceMaps } from "./util/sourcemaps.ts";
 
@@ -110,9 +111,8 @@ export function lint_zmypy() {
 
 export async function generate_types() {
     const srcs = [files.types_ts, "scripts/munge_types.py", "gulpfile.ts"];
-    const src_st = await Promise.all(srcs.map(f => fs.stat(f)));
     const dest_st = await fs.stat(files.types_py);
-    if (src_st.every(st => st.mtime <= dest_st.mtime)) {
+    if (await newestMtime(srcs) <= dest_st.mtimeMs) {
         return;
     }
 
@@ -175,17 +175,12 @@ export function watch_scss() {
 }
 
 export async function build_static() {
-    const package_json = JSON.parse(
-        await fs.readFile(
-            path.join(import.meta.dirname, "package.json"),
-            { encoding: "utf-8" }),
-    ) as Record<string, any>;
-
     await pipeline(
         src(files.manifest),
+        changed(files.dist, { extraDeps: ["package.json"] }),
         jsonEditor({
-            homepage: package_json.homepage as string,
-            human_version: package_json.version as string,
+            homepage: package_json.homepage,
+            human_version: package_json.version,
         }),
         dest(files.dist),
     );
@@ -198,17 +193,6 @@ export async function build_static() {
             ...files.db,
             ...files.py,
         ], { encoding: false }),
-        changed(files.dist),
-        dest(files.dist),
-    );
-}
-
-export function build_tf() {
-    return pipeline(
-        src([
-            ...files.db,
-            ...files.py,
-        ]),
         changed(files.dist),
         dest(files.dist),
     );
@@ -228,7 +212,13 @@ export function watch_static() {
 export function build_ts() {
     return pipeline(
         src(files.ts, { sourcemaps: true }),
-        changed(files.dist, { extension: ".js" }),
+        changed(files.dist, {
+            extension: ".js",
+            extraDeps: [
+                "tsconfig.json",
+                "tsconfig.addon.json",
+            ],
+        }),
         tsProject(),
         mungeSourceMaps(),
         dest(files.dist, { sourcemaps: true }),
