@@ -2,7 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": false,
+    "inlineSourceMap": true,
     "noEmit": false,
+    "rootDir": "./ankiwanikanisync",
+    "outDir": "./dist/ankiwanikanisync",
     "types": []
   }
 }

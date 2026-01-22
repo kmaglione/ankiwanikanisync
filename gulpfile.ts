@@ -12,13 +12,13 @@ import htmlhint from "gulp-htmlhint";
 import jsonEditor from "gulp-json-editor";
 import prettyError from "gulp-prettyerror";
 import gulpSass from "gulp-sass";
-import sourcemaps from "gulp-sourcemaps";
 import stylelint from "gulp-stylelint-esm";
 import ts from "gulp-typescript";
 import zip from "gulp-zip-plus";
 import * as dartSass from "sass";
 
-import { exec } from "./exec.ts";
+import { exec } from "./util/exec.ts";
+import { mungeSourceMaps } from "./util/sourcemaps.ts";
 
 const sass = gulpSass(dartSass);
 
@@ -161,13 +161,12 @@ export const lint = parallel(lint_eslint, lint_htmlhint, lint_ruff, lint_styleli
 
 export function build_scss() {
     return pipeline(
-        src(files.scss),
+        src(files.scss, { sourcemaps: true }),
         changed(files.dist, { extension: ".css" }),
-        sourcemaps.init(),
         // eslint-disable-next-line @typescript-eslint/unbound-method
         sass().on("error", sass.logError),
-        sourcemaps.write(),
-        dest(files.dist),
+        mungeSourceMaps({ sourceRoot: "../../ankiwanikanisync" }),
+        dest(files.dist, { sourcemaps: true }),
     );
 }
 
@@ -227,13 +226,13 @@ export function watch_static() {
 }
 
 export function build_ts() {
-    return src(files.ts)
-        .pipe(changed(files.dist, { extension: ".js" }))
-        .pipe(sourcemaps.init())
-        .pipe(tsProject())
-        .js
-        .pipe(sourcemaps.write({ destPath: files.dist, sourceRoot: "../../.." }))
-        .pipe(dest(files.dist));
+    return pipeline(
+        src(files.ts, { sourcemaps: true }),
+        changed(files.dist, { extension: ".js" }),
+        tsProject(),
+        mungeSourceMaps(),
+        dest(files.dist, { sourcemaps: true }),
+    );
 }
 
 export function watch_ts() {
