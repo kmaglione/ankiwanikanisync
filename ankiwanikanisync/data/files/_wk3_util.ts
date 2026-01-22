@@ -10,7 +10,7 @@ export function zip<T extends unknown[][]>(...args: T): ZipTuple<T>[] {
     const len = args[0].length;
     const result = [];
     for (let i = 0; i < len; i++) {
-        result.push(args.map(arg => arg[i]) as ZipTuple<T>);
+        result.push(args.map((arg) => arg[i]) as ZipTuple<T>);
     }
     return result;
 }
@@ -62,19 +62,19 @@ const htmlMeta: Record<string, string> = {
 } as const;
 const htmlRegExp = new RegExp(`[${Object.keys(htmlMeta).join("")}]`, "g");
 
-export const escapeHTML = (str: string) => str.replace(htmlRegExp, m0 => htmlMeta[m0]);
+export const escapeHTML = (str: string) => str.replace(htmlRegExp, (m0) => htmlMeta[m0]);
 
 export function likelyTypo(expected: string, typed: string): boolean {
     const lev = levenshtein(expected, typed);
     switch (expected.length) {
-    case 0:
-    case 1:
-        return expected === typed;
-    case 2:
-    case 3:
-        return lev < 2;
-    default:
-        return lev < 3;
+        case 0:
+        case 1:
+            return expected === typed;
+        case 2:
+        case 3:
+            return lev < 2;
+        default:
+            return lev < 3;
     }
 }
 
@@ -115,13 +115,7 @@ export function assertNever(msg?: string): never {
  */
 /* istanbul ignore next */
 function _min(d0: number, d1: number, d2: number, bx: number, ay: number) {
-    return d0 < d1 || d2 < d1
-        ? d0 > d2
-            ? d2 + 1
-            : d0 + 1
-        : bx === ay
-            ? d1
-            : d1 + 1;
+    return d0 < d1 || d2 < d1 ? (d0 > d2 ? d2 + 1 : d0 + 1) : bx === ay ? d1 : d1 + 1;
 }
 
 /* istanbul ignore next */
@@ -137,14 +131,14 @@ export function levenshtein(a: string, b: string): number {
     let la = a.length;
     let lb = b.length;
 
-    while (la > 0 && (a.charCodeAt(la - 1) === b.charCodeAt(lb - 1))) {
+    while (la > 0 && a.charCodeAt(la - 1) === b.charCodeAt(lb - 1)) {
         la--;
         lb--;
     }
 
     let offset = 0;
 
-    while (offset < la && (a.charCodeAt(offset) === b.charCodeAt(offset))) {
+    while (offset < la && a.charCodeAt(offset) === b.charCodeAt(offset)) {
         offset++;
     }
 
@@ -178,12 +172,12 @@ export function levenshtein(a: string, b: string): number {
 
     const len = vector.length - 1;
 
-    for (; x < lb - 3;) {
+    for (; x < lb - 3; ) {
         bx0 = b.charCodeAt(offset + (d0 = x));
         bx1 = b.charCodeAt(offset + (d1 = x + 1));
         bx2 = b.charCodeAt(offset + (d2 = x + 2));
         bx3 = b.charCodeAt(offset + (d3 = x + 3));
-        dd = (x += 4);
+        dd = x += 4;
         for (y = 0; y < len; y += 2) {
             dy = vector[y];
             ay = vector[y + 1];
@@ -199,7 +193,7 @@ export function levenshtein(a: string, b: string): number {
         }
     }
 
-    for (; x < lb;) {
+    for (; x < lb; ) {
         bx0 = b.charCodeAt(offset + (d0 = x));
         dd = ++x;
         for (y = 0; y < len; y += 2) {

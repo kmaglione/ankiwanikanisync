@@ -1,7 +1,7 @@
+import imp from "../dist/fixtures/tests.test_importer.test_import_context_patterns.json" with { type: "json" };
 import { card } from "./card.ts";
 import type { CardType } from "./card.ts";
 import { matchElementSnapshot } from "./util.ts";
-import imp from "../dist/fixtures/tests.test_importer.test_import_context_patterns.json" with { type: "json" };
 
 for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
     describe(`Context pattern elements in ${cardType} cards`, () => {

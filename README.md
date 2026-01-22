@@ -1,5 +1,4 @@
-Anki add-on to sync between WaniKani and an Anki deck
-=====================================================
+# Anki add-on to sync between WaniKani and an Anki deck
 
 [![Tests](https://github.com/kmaglione/ankiwanikanisync/actions/workflows/tests.yml/badge.svg?event=push)][tests-workflow]
 ![Pytest](https://raw.githubusercontent.com/gist/kmaglione/8de11cd55fbde45736cf02cd9fa67472/raw/pytest.svg)
@@ -52,13 +51,10 @@ review interval in Anki is longer than the interval in WaniKani. Due dates and
 intervals will be synced from WaniKani to Anki if the WaniKani due date is
 later than the Anki due date, or if the interval is longer.
 
-
 After installation, a WaniKani sub-menu will appear in the Tools menu of Anki.
 This is where you control most actions. The menu items should be self explanatory.
 
-
-Configuration
--------------
+## Configuration
 
 > [!IMPORTANT]
 > The `WK_API_KEY` config value must be configured in order for this add-on to
@@ -71,5 +67,6 @@ All configuration values are documented within the config JSON.
 [coveralls]: https://coveralls.io/github/kmaglione/ankiwanikanisync
 [Argos]: https://app.argos-ci.com/kmaglione/ankiwanikanisync/reference
 
-[^1]: Also in terms of reliability and maintainability, given the addition of
-unit tests and type annotations in JavaScript and Python code.
+[^1]:
+    Also in terms of reliability and maintainability, given the addition of
+    unit tests and type annotations in JavaScript and Python code.

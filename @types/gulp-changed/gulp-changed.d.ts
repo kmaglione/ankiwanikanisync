@@ -37,8 +37,14 @@ declare module "gulp-changed" {
         transformPath?: ((destPath: string) => string) | undefined;
     }
 
-    export function compareLastModifiedTime(sourceFile: File, destPath: string): Promise<File | void>;
+    export function compareLastModifiedTime(
+        sourceFile: File,
+        destPath: string,
+    ): Promise<File | void>;
     export function compareContents(sourceFile: File, destPath: string): Promise<File | void>;
 
-    export default function (destination: string | Destination, options?: Options): NodeJS.ReadWriteStream;
+    export default function (
+        destination: string | Destination,
+        options?: Options,
+    ): NodeJS.ReadWriteStream;
 }

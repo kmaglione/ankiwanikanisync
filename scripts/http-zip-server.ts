@@ -36,7 +36,7 @@ class Server {
         this.#zip = zip;
 
         this.#server = http.createServer((req, res) => {
-            this.#handleRequest(req, res).catch(error => {
+            this.#handleRequest(req, res).catch((error) => {
                 console.error(error);
                 res.writeHead(500);
                 res.end("500 Internal server error");
@@ -76,7 +76,7 @@ class Server {
     }
 
     async listen(host: string, port: number) {
-        await new Promise(resolve => {
+        await new Promise((resolve) => {
             this.#server.listen(port, host, () => resolve(null));
         });
 
@@ -125,11 +125,14 @@ async function main(): Promise<number> {
     return 0;
 }
 
-main().then(rv => {
-    if (rv !== 0) {
-        process.exit(rv);
-    }
-}, err => {
-    console.error(err);
-    process.exit(1);
-});
+main().then(
+    (rv) => {
+        if (rv !== 0) {
+            process.exit(rv);
+        }
+    },
+    (err) => {
+        console.error(err);
+        process.exit(1);
+    },
+);

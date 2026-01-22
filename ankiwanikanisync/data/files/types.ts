@@ -231,11 +231,7 @@ export interface WKVocabData extends WKAmalgumData, WKVocabBase, WKReadable {
 
 export interface WKKanaVocabData extends WKVocabBase {}
 
-export type WKSubjectData
-    = WKKanaVocabData
-        | WKKanjiData
-        | WKRadicalData
-        | WKVocabData;
+export type WKSubjectData = WKKanaVocabData | WKKanjiData | WKRadicalData | WKVocabData;
 
 export interface WKSubject<T = WKSubjectData> extends WKResponse {
     id: int;

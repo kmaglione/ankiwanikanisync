@@ -1,16 +1,11 @@
 import { browser } from "@wdio/globals";
 
-import { card } from "./card.ts";
-import type { CardType } from "./card.ts";
 import ctxt from "../dist/fixtures/tests.test_importer.test_import_context_patterns.json" with { type: "json" };
 import imp from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
+import { card } from "./card.ts";
+import type { CardType } from "./card.ts";
 
-const notes = [
-    imp.radical.口,
-    imp.kanji.右,
-    imp.vocabulary.左右,
-    ctxt.vocabulary.右,
-];
+const notes = [imp.radical.口, imp.kanji.右, imp.vocabulary.左右, ctxt.vocabulary.右];
 
 async function saveScreenshot(name: string) {
     // await argosScreenshot(browser, name);
@@ -52,15 +47,21 @@ describe("Full page screenshots", () => {
                                     describe(`${note["Card_Type"]} ${char}`, function () {
                                         it("Should have the correct front", async () => {
                                             await card.showFront(cardType, note);
-                                            await saveScreenshot(`full-page-${note["Card_Type"]}-${char}-${cardType}-front${suffix}`);
+                                            await saveScreenshot(
+                                                `full-page-${note["Card_Type"]}-${char}-${cardType}-front${suffix}`,
+                                            );
                                         });
                                         it("Should have the correct initial back", async () => {
                                             await card.showBack();
-                                            await saveScreenshot(`full-page-${note["Card_Type"]}-${char}-${cardType}-back-initial${suffix}`);
+                                            await saveScreenshot(
+                                                `full-page-${note["Card_Type"]}-${char}-${cardType}-back-initial${suffix}`,
+                                            );
                                         });
                                         it("Should have the correct expanded back", async () => {
                                             await card.openSections("details");
-                                            await saveScreenshot(`full-page-${note["Card_Type"]}-${char}-${cardType}-back-expanded${suffix}`);
+                                            await saveScreenshot(
+                                                `full-page-${note["Card_Type"]}-${char}-${cardType}-back-expanded${suffix}`,
+                                            );
                                         });
                                     });
                                 }

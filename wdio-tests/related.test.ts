@@ -1,9 +1,9 @@
 import { expect } from "@wdio/globals";
 
+import fixture from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
 import { card } from "./card.ts";
 import type { CardType } from "./card.ts";
 import { matchElementSnapshot } from "./util.ts";
-import fixture from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
 
 for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
     describe(`Related elements in ${cardType} cards`, () => {
@@ -25,7 +25,10 @@ for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
 
             it("Should have the correct visual", async function () {
                 this.retries(4);
-                await matchElementSnapshot($("#box-container"), `visually-similar-kanji-${cardType}`);
+                await matchElementSnapshot(
+                    $("#box-container"),
+                    `visually-similar-kanji-${cardType}`,
+                );
             });
         });
 
@@ -43,10 +46,7 @@ for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
 
             it("Should have the correct text", async () => {
                 const elems = await $$("#box-container > .box-character");
-                await expect(elems).toHaveText([
-                    "右\nゆう\nRight",
-                    "左\nさ\nLeft",
-                ]);
+                await expect(elems).toHaveText(["右\nゆう\nRight", "左\nさ\nLeft"]);
             });
 
             it("Should have the correct visual", async function () {
@@ -68,12 +68,17 @@ for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
             });
 
             it("Should have the correct text", async () => {
-                await expect($("#found-in-vocabulary-container")).toHaveText("左右\nさゆう\nLeft And Right");
+                await expect($("#found-in-vocabulary-container")).toHaveText(
+                    "左右\nさゆう\nLeft And Right",
+                );
             });
 
             it("Should have the correct visual", async function () {
                 this.retries(4);
-                await matchElementSnapshot($("#found-in-vocabulary-container"), `found-in-vocabulary-${cardType}`);
+                await matchElementSnapshot(
+                    $("#found-in-vocabulary-container"),
+                    `found-in-vocabulary-${cardType}`,
+                );
             });
         });
 

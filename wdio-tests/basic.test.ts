@@ -1,7 +1,7 @@
 import { expect } from "@wdio/globals";
 
-import { card } from "./card.ts";
 import fixture from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
+import { card } from "./card.ts";
 
 describe("Basic Reading functionality", () => {
     it("should have appropriate headings", async () => {

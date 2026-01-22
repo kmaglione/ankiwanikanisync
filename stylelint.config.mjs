@@ -6,16 +6,19 @@ export default {
         "no-descending-specificity": null,
         "no-duplicate-selectors": null,
         "selector-class-pattern": null,
-        "selector-type-no-unknown": [true, {
-            ignoreTypes: [
-                "kanji",
-                "ja",
-                "radical",
-                "radical-combination",
-                "reading",
-                "vocabulary",
-                "wk-radical-svg",
-            ],
-        }],
+        "selector-type-no-unknown": [
+            true,
+            {
+                ignoreTypes: [
+                    "kanji",
+                    "ja",
+                    "radical",
+                    "radical-combination",
+                    "reading",
+                    "vocabulary",
+                    "wk-radical-svg",
+                ],
+            },
+        ],
     },
 };

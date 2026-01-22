@@ -3,11 +3,7 @@ name = "ankiwanikanisync-project"
 version = "0.3.1"
 requires-python = ">=3.13,<4.0"
 
-dependencies = [
-    "aqt (>=25.9.2,<26.0.0)",
-    "anki (>=25.9.2,<26.0.0)",
-    "requests (>=2.32.5,<3.0.0)"
-]
+dependencies = ["aqt (>=25.9.2,<26.0.0)", "anki (>=25.9.2,<26.0.0)", "requests (>=2.32.5,<3.0.0)"]
 
 [dependency-groups]
 test = [
@@ -35,10 +31,7 @@ dev = [
 ]
 
 [tool.coverage.paths]
-source = [
-    "ankiwanikanisync/",
-    "dist/ankiwanikanisync/",
-]
+source = ["ankiwanikanisync/", "dist/ankiwanikanisync/"]
 
 [tool.coverage.report]
 exclude_also = [
@@ -56,12 +49,7 @@ omit = [
 
 [tool.mypy]
 check_untyped_defs = true
-exclude = [
-    "^ankiwanikanisync/deps/",
-    "^ankiwanikanisync/pitch/",
-    "^bak/",
-    "^dist/"
-]
+exclude = ["^ankiwanikanisync/deps/", "^ankiwanikanisync/pitch/", "^bak/", "^dist/"]
 
 [tool.pytest]
 asyncio_mode = "auto"
@@ -123,13 +111,7 @@ indent-width = 4
 
 target-version = "py313"
 
-exclude = [
-    ".venv",
-    "ankiwanikanisync/deps",
-    "bak",
-    "dist",
-    "node_modules",
-]
+exclude = [".venv", "ankiwanikanisync/deps", "bak", "dist", "node_modules"]
 
 [tool.ruff.lint]
 preview = true

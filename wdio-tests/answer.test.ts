@@ -1,6 +1,6 @@
+import fixture from "../dist/fixtures/tests.test_importer.test_import_input_fixture.json" with { type: "json" };
 import { card } from "./card.ts";
 import type { CardType } from "./card.ts";
-import fixture from "../dist/fixtures/tests.test_importer.test_import_input_fixture.json" with { type: "json" };
 
 async function checkTypos(cardType: CardType, input: string): Promise<string> {
     await card.showFront(cardType, fixture.kanji.病);

@@ -18,7 +18,7 @@ class Server {
 
     constructor() {
         this.#server = http.createServer((req, res) => {
-            this.handleRequest(req, res).catch(error => {
+            this.handleRequest(req, res).catch((error) => {
                 console.error(error);
                 res.writeHead(500);
                 res.end("500 Internal server error");
@@ -57,7 +57,7 @@ class Server {
     }
 
     async start() {
-        await new Promise(resolve => {
+        await new Promise((resolve) => {
             this.#server.listen(0, "localhost", () => resolve(null));
         });
         const { port } = this.#server.address() as AddressInfo;

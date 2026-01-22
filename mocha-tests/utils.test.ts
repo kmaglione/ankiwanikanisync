@@ -1,7 +1,16 @@
 import { expect } from "expect";
 import { describe, it } from "mocha";
 
-import { assert, assertNever, chunked, deepFreeze, escapeHTML, likelyTypo, split, zip } from "../ankiwanikanisync/data/files/_wk3_util.ts";
+import {
+    assert,
+    assertNever,
+    chunked,
+    deepFreeze,
+    escapeHTML,
+    likelyTypo,
+    split,
+    zip,
+} from "../ankiwanikanisync/data/files/_wk3_util.ts";
 
 describe("_wk3_util.ts", () => {
     describe("assert()", () => {
@@ -44,23 +53,34 @@ describe("_wk3_util.ts", () => {
 
     describe("chunked()", () => {
         it("Should correctly split an array", () => {
-            expect(Array.from(chunked([1, 2, 3, 4], 2))).toEqual([[1, 2], [3, 4]]);
+            expect(Array.from(chunked([1, 2, 3, 4], 2))).toEqual([
+                [1, 2],
+                [3, 4],
+            ]);
         });
     });
 
     describe("zip()", () => {
         it("Should correctly zip two arrays", () => {
-            expect(Array.from(zip([1, 2], [3, 4]))).toEqual([[1, 3], [2, 4]]);
+            expect(Array.from(zip([1, 2], [3, 4]))).toEqual([
+                [1, 3],
+                [2, 4],
+            ]);
         });
 
         it("Should correctly zip three arrays", () => {
-            expect(Array.from(zip([1, 2], [3, 4], [5, 6]))).toEqual([[1, 3, 5], [2, 4, 6]]);
+            expect(Array.from(zip([1, 2], [3, 4], [5, 6]))).toEqual([
+                [1, 3, 5],
+                [2, 4, 6],
+            ]);
         });
     });
 
     describe("escapeHTML()", () => {
         it("Should correctly escape HTML", () => {
-            expect(escapeHTML(`<a href="&amp;"></a>`)).toEqual(`&lt;a href="&amp;amp;"&gt;&lt;/a&gt;`);
+            expect(escapeHTML(`<a href="&amp;"></a>`)).toEqual(
+                `&lt;a href="&amp;amp;"&gt;&lt;/a&gt;`,
+            );
         });
     });
 

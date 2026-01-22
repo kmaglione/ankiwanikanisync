@@ -21,26 +21,25 @@ export const config: WebdriverIO.Config = {
     runner: "local",
     tsConfigPath: "./tsconfig.json",
 
-    specs: [
-        "./wdio-tests/**/*.test.ts",
-    ],
-    exclude: [
-    ],
+    specs: ["./wdio-tests/**/*.test.ts"],
+    exclude: [],
     maxInstances: 10,
     autoXvfb: true,
-    capabilities: [{
-        browserName: "chrome",
-        "goog:chromeOptions": {
-            args: [
-                "--disable-dev-shm-usage",
-                // FIXME: This causes some tests to screenshot the wrong
-                // portion of the page.
-                // "--disable-infobars",
-                "--no-sandbox",
-                "--window-size=800,800",
-            ],
+    capabilities: [
+        {
+            browserName: "chrome",
+            "goog:chromeOptions": {
+                args: [
+                    "--disable-dev-shm-usage",
+                    // FIXME: This causes some tests to screenshot the wrong
+                    // portion of the page.
+                    // "--disable-infobars",
+                    "--no-sandbox",
+                    "--window-size=800,800",
+                ],
+            },
         },
-    }],
+    ],
 
     logLevel: "info",
     maskingPatterns: String(/BIDI.*?\{.{160}(.*)\}/),
@@ -59,7 +58,12 @@ export const config: WebdriverIO.Config = {
         [
             "visual",
             {
-                baselineFolder: path.join(import.meta.dirname, "wdio-tests", "baseline", ...baseline_extra),
+                baselineFolder: path.join(
+                    import.meta.dirname,
+                    "wdio-tests",
+                    "baseline",
+                    ...baseline_extra,
+                ),
                 compareOptions: {
                     createJsonReportFiles: true,
                 },
@@ -105,7 +109,7 @@ export const config: WebdriverIO.Config = {
      */
     before: async function (_capabilities, _specs: string[], browser: WebdriverIO.Browser) {
         await browser.sessionSubscribe({ events: ["log.entryAdded"] });
-        browser.on("log.entryAdded", entry => {
+        browser.on("log.entryAdded", (entry) => {
             console[entry.level](`[browser log]: ${entry.text}`);
         });
 

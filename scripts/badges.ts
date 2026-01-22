@@ -83,13 +83,13 @@ async function makeBadge(opts: BadgeOpts): Promise<Badge> {
 }
 
 async function makeStatusBadge(opts: StatusBadgeOpts): Promise<Badge> {
-    const statuses = opts.steps.map(s => steps[s].outcome);
+    const statuses = opts.steps.map((s) => steps[s].outcome);
 
     const message = statuses.includes("failure")
         ? "failing"
-        : (["skipped", "cancelled"] as Outcome[]).some(s => statuses.includes(s))
-            ? "skipped"
-            : "passing";
+        : (["skipped", "cancelled"] as Outcome[]).some((s) => statuses.includes(s))
+          ? "skipped"
+          : "passing";
 
     let color = "#2dbb4e";
     if (message === "failing") {

@@ -58,9 +58,7 @@ async function findEndLine(file: string, res: RegExp[]): Promise<number> {
 }
 
 export async function findPyTestLine(test: Test): Promise<number> {
-    return findEndLine(test.filePath, [
-        new RegExp(String.raw`\bdef ${reQuote(test.name)}\b`),
-    ]);
+    return findEndLine(test.filePath, [new RegExp(String.raw`\bdef ${reQuote(test.name)}\b`)]);
 }
 
 export async function findMochaTestLine(test: Test): Promise<number> {

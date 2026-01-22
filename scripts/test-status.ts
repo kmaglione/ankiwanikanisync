@@ -34,14 +34,14 @@ const icons = {
 
 function statusIcon(status: TestStatus): string {
     switch (status) {
-    case "passed":
-        return ICONS.pass;
-    case "failed":
-        return ICONS.fail;
-    case "skipped":
-        return ICONS.skip;
-    default:
-        return ICONS.other;
+        case "passed":
+            return ICONS.pass;
+        case "failed":
+            return ICONS.fail;
+        case "skipped":
+            return ICONS.skip;
+        default:
+            return ICONS.other;
     }
 }
 
@@ -88,9 +88,12 @@ function duration(msec: number) {
 
 function summary(sum: Summary): string {
     return [
-        icons.pass, sum.passed,
-        icons.fail, sum.failed,
-        icons.skip, sum.skipped,
+        icons.pass,
+        sum.passed,
+        icons.fail,
+        sum.failed,
+        icons.skip,
+        sum.skipped,
         duration(sum.duration),
     ].join(" ");
 }
@@ -116,7 +119,9 @@ function emitTest(test: Test) {
         emit("<details open><summary>");
     }
 
-    emit(`${statusIcon(test.status)} <a href="${BASE_URL}/${testPath(test)}${testLine(test)}">${test.name}</a> ${duration(test.duration)}\n`);
+    emit(
+        `${statusIcon(test.status)} <a href="${BASE_URL}/${testPath(test)}${testLine(test)}">${test.name}</a> ${duration(test.duration)}\n`,
+    );
 
     if (test.status !== "passed") {
         emit("</summary>\n");

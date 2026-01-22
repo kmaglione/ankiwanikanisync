@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": ["**/*.min.js", "**/*.html", "pnpm-*.yaml"],
+  "experimentalSortImports": {
+    "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"]],
+    "newlinesBetween": true
+  },
+  "tabWidth": 4,
+  "overrides": [
+    {
+      "files": ["**/*.json"],
+      "options": {
+        "tabWidth": 2
+      }
+    },
+    {
+      "files": ["**/*.yml"],
+      "options": {
+        "tabWidth": 2
+      }
+    }
+  ]
+}

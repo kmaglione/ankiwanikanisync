@@ -1,9 +1,9 @@
 import { $, browser } from "@wdio/globals";
 import { Key } from "webdriverio";
 
-import { step } from "./util.ts";
 import { assert } from "../ankiwanikanisync/data/files/_wk3_util.ts";
 import tmpl from "../dist/fixtures/templates.json" with { type: "json" };
+import { step } from "./util.ts";
 
 export type Fields = Record<string, string | number | object | null>;
 
@@ -72,7 +72,7 @@ export class Card {
     fields: Fields | null = null;
 
     interpolate(text: string, fields: Fields, answer?: string | null) {
-        text = text.replace(/\{\{([#^])(\w+)\}\}(.*?)\{\{\/\2\}\}/sg, (...m: string[]) => {
+        text = text.replace(/\{\{([#^])(\w+)\}\}(.*?)\{\{\/\2\}\}/gs, (...m: string[]) => {
             const fieldName = m[2];
             const pos = m[1] === "#";
             if (!!fields[fieldName] === pos) {
@@ -108,28 +108,34 @@ export class Card {
         const side = this.side === CardSide.Back ? "Back" : "Front";
         const event = `WK3${side}SetupComplete`;
 
-        await browser.execute(async (c, e) => {
-            const promise = new Promise(resolve => {
-                document.body.addEventListener(e, resolve, { once: true });
-            });
+        await browser.execute(
+            async (c, e) => {
+                const promise = new Promise((resolve) => {
+                    document.body.addEventListener(e, resolve, { once: true });
+                });
 
-            const frag = document.createRange().createContextualFragment(c);
+                const frag = document.createRange().createContextualFragment(c);
 
-            const card = document.querySelector("#qa");
-            card.textContent = "";
-            card.appendChild(frag);
+                const card = document.querySelector("#qa");
+                card.textContent = "";
+                card.appendChild(frag);
 
-            await promise;
+                await promise;
 
-            await document.fonts.ready;
-        }, html, event);
+                await document.fonts.ready;
+            },
+            html,
+            event,
+        );
 
         await browser.scroll(0, 0);
     }
 
     async init() {
-        await browser.execute(css => {
-            document.querySelector(".card").insertAdjacentHTML("beforebegin", `<style>${css}</style>`);
+        await browser.execute((css) => {
+            document
+                .querySelector(".card")
+                .insertAdjacentHTML("beforebegin", `<style>${css}</style>`);
         }, tmpl["css"]);
     }
 
@@ -147,7 +153,7 @@ export class Card {
             const input = document.querySelector<HTMLInputElement>("#typeans");
 
             if (input.classList.contains("shake")) {
-                await new Promise(resolve => {
+                await new Promise((resolve) => {
                     input.addEventListener("animationend", resolve, { once: true });
                 });
             }
@@ -177,14 +183,14 @@ export class Card {
     }
 
     async setNightMode(enable: boolean): Promise<void> {
-        await browser.execute(enable => {
+        await browser.execute((enable) => {
             document.body.classList[enable ? "add" : "remove"]("nightMode");
         }, enable);
         await browser.emulate("colorScheme", enable ? "dark" : "light");
     }
 
     async setMobile(enable: boolean): Promise<void> {
-        await browser.execute(enable => {
+        await browser.execute((enable) => {
             document.body.classList[enable ? "add" : "remove"]("mobile");
         }, enable);
     }
@@ -194,14 +200,14 @@ export class Card {
 
         return browser.execute(() => {
             return Array.from(document.querySelectorAll("summary.heading"))
-                .filter(h => h.checkVisibility())
-                .map(h => h.textContent.trim());
+                .filter((h) => h.checkVisibility())
+                .map((h) => h.textContent.trim());
         });
     }
 
     @step("Open Sections")
     async openSections(sel: string) {
-        await browser.execute(sel => {
+        await browser.execute((sel) => {
             for (const elem of document.querySelectorAll(sel)) {
                 elem.setAttribute("open", "");
             }
@@ -210,7 +216,7 @@ export class Card {
 
     @step("Open Section")
     async openSection(sel: string) {
-        await browser.execute(sel => {
+        await browser.execute((sel) => {
             const elem = document.querySelector(sel);
             elem.setAttribute("open", "");
             elem.scrollIntoView();
@@ -219,7 +225,9 @@ export class Card {
 
     @step("Open Named Section")
     async openNamedSection(name: string) {
-        await this.openSection(`//summary[normalize-space() = ${xpathQuote(name)}]/ancestor::details[1]`);
+        await this.openSection(
+            `//summary[normalize-space() = ${xpathQuote(name)}]/ancestor::details[1]`,
+        );
     }
 
     @step("Show Card Front")

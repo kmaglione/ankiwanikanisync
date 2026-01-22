@@ -15,9 +15,7 @@ const tagTitles: Record<string, string> = {
 };
 
 function jaTag(tag: string, contents: string) {
-    return `<${tag} lang="ja" title="${tagTitles[tag] || ""}">${
-        contents
-    }</${tag}>`;
+    return `<${tag} lang="ja" title="${tagTitles[tag] || ""}">${contents}</${tag}>`;
 }
 
 function hide(elem: HTMLElement, hidden: boolean = true) {
@@ -35,7 +33,10 @@ export function setupBack() {
         div.insertAdjacentHTML("beforeend", `<p><b>Primary</b> ${primary}</p>`);
 
         if (alternative.length) {
-            div.insertAdjacentHTML("beforeend", `<p><b>Alternative</b> ${alternative.join(", ")}</p>`);
+            div.insertAdjacentHTML(
+                "beforeend",
+                `<p><b>Alternative</b> ${alternative.join(", ")}</p>`,
+            );
         }
 
         if (_.Word_Type.length) {
@@ -43,7 +44,9 @@ export function setupBack() {
         }
     }
 
-    for (const elem of $$(":is(#onyomi-readings, #kunyomi-readings, #nanori-readings):has( reading)")) {
+    for (const elem of $$(
+        ":is(#onyomi-readings, #kunyomi-readings, #nanori-readings):has( reading)",
+    )) {
         elem.classList.add("readings-primary");
     }
 
@@ -62,10 +65,12 @@ export function setupBack() {
     function addCombinations(name: string) {
         const div = $("#common-word-combinations");
         for (const { ja, en } of combinations[name]) {
-            div.append(frag(`<p class="combination">
+            div.append(
+                frag(`<p class="combination">
                 ${jaTag("ja", ja)}<br>
                 ${en}
-            </p>`));
+            </p>`),
+            );
         }
     }
 
@@ -86,9 +91,7 @@ export function setupBack() {
     for (const name of names) {
         const element = document.createElement("div");
         element.innerHTML = `
-            <button class="button" lang="ja" name="${name}">${
-                name
-            }</button><br>`;
+            <button class="button" lang="ja" name="${name}">${name}</button><br>`;
         element.firstElementChild.addEventListener("click", onButtonClick);
         $("#patterns-of-use").appendChild(element);
     }
@@ -110,19 +113,19 @@ export function setupBack() {
 
     /* SCRIPT: Disable divisions. */
     switch (_.Card_Type) {
-    case "Radical":
-        hide($("#section-reading"));
-        hide($("#section-context"));
-        hide($("#section-radical-combination"));
-        hide($("#section-found-in-vocabulary"));
-        break;
-    case "Kanji":
-        hide($("#section-context"));
-        break;
-    case "Vocabulary":
-    case "Kana Vocabulary":
-        hide($("#section-radical-combination"));
-        hide($("#section-found-in-vocabulary"));
+        case "Radical":
+            hide($("#section-reading"));
+            hide($("#section-context"));
+            hide($("#section-radical-combination"));
+            hide($("#section-found-in-vocabulary"));
+            break;
+        case "Kanji":
+            hide($("#section-context"));
+            break;
+        case "Vocabulary":
+        case "Kana Vocabulary":
+            hide($("#section-radical-combination"));
+            hide($("#section-found-in-vocabulary"));
     }
 
     /* SCRIPT: Populate Box Characters (Found in Kanji, Visually Similar Kanji and Kanji Composition). */
@@ -131,145 +134,160 @@ export function setupBack() {
             $("#box-title").textContent = title;
 
             for (const { characters, reading, meaning } of related) {
-                $("#box-container").appendChild(frag(
-                    `<div class="box-character" lang="ja">
-                        ${characters}
-                        <div class="box-meaning">
-                            ${reading}<br>
-                            <span lang="en">${meaning}</span>
-                        </div>
-                    </div>`));
+                $("#box-container").appendChild(
+                    frag(
+                        `<div class="box-character" lang="ja">
+                            ${characters}
+                            <div class="box-meaning">
+                                ${reading}<br>
+                                <span lang="en">${meaning}</span>
+                            </div>
+                        </div>`,
+                    ),
+                );
             }
         } else {
             $("#section-box").remove();
         }
     }
     switch (_.Card_Type) {
-    case "Radical":
-        setRelated("Found In Kanji", _.Found_in);
-        break;
-    case "Kanji":
-        setRelated("Visually Similar Kanji", _.Similar);
-        break;
-    case "Vocabulary":
-    case "Kana Vocabulary":
-        setRelated("Kanji Composition", _.Comps);
-        break;
-    default:
-        /* istanbul ignore next */
-        $("#section-box").remove();
+        case "Radical":
+            setRelated("Found In Kanji", _.Found_in);
+            break;
+        case "Kanji":
+            setRelated("Visually Similar Kanji", _.Similar);
+            break;
+        case "Vocabulary":
+        case "Kana Vocabulary":
+            setRelated("Kanji Composition", _.Comps);
+            break;
+        default:
+            /* istanbul ignore next */
+            $("#section-box").remove();
     }
 
     /* SCRIPT: Add Phonetic-Semantic Composition Characters. */
     const CDOT = "・";
     switch (_.Card_Type) {
-    case "Kanji":
-    case "Radical": {
-        const data = _.Keisei;
-        const description = $("#phonetic-semantic-description");
-        switch (data.type) {
-        case "compound":
-        case "phonetic": {
+        case "Kanji":
+        case "Radical": {
+            const data = _.Keisei;
+            const description = $("#phonetic-semantic-description");
             switch (data.type) {
-            case "compound":
-                description.innerHTML = `
-                    The kanji ${jaTag("kanji", _.Characters)} was created using
-                    semantic-phonetic composition.<br>
-                    <br>
-                    The phonetic component is
-                    <span lang="ja">「${jaTag("ja", data.component)}」</span> with the ON
-                    reading(s) <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>
-                    (including rare ones), and the semantic component is
-                    <span lang="ja">「${jaTag("ja", data.semantic)}」</span>.<br>`;
-                break;
-            case "phonetic":
-                if (_.Card_Type === "Kanji") {
-                    description.innerHTML = `
-                        The kanji ${jaTag("kanji", _.Characters)} is used as a phonetic
-                        component in other compounds.<br>
-                        Its ON reading(s) are
-                        <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>.<br>`;
-                } else {
-                    description.innerHTML = `
-                        The radical ${jaTag("radical", _.Characters)} is used as a phonetic
-                        component in other compounds.<br>
-                        Its ON reading(s) are
-                        <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>.<br>`;
-                }
-            }
+                case "compound":
+                case "phonetic": {
+                    switch (data.type) {
+                        case "compound":
+                            description.innerHTML = `
+                                The kanji ${jaTag("kanji", _.Characters)} was created using
+                                semantic-phonetic composition.<br>
+                                <br>
+                                The phonetic component is
+                                <span lang="ja">「${jaTag("ja", data.component)}」</span> with the ON
+                                reading(s) <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>
+                                (including rare ones), and the semantic component is
+                                <span lang="ja">「${jaTag("ja", data.semantic)}」</span>.<br>`;
+                            break;
+                        case "phonetic":
+                            if (_.Card_Type === "Kanji") {
+                                description.innerHTML = `
+                                    The kanji ${jaTag("kanji", _.Characters)} is used as a phonetic
+                                    component in other compounds.<br>
+                                    Its ON reading(s) are
+                                    <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>.<br>`;
+                            } else {
+                                description.innerHTML = `
+                                    The radical ${jaTag("radical", _.Characters)} is used as a phonetic
+                                    component in other compounds.<br>
+                                    Its ON reading(s) are
+                                    <span lang="ja">「${jaTag("ja", data.readings.join(CDOT))}」</span>.<br>`;
+                            }
+                    }
 
-            {
-                const div = $("#phonetic-container");
-                div.appendChild(frag(
-                    `<div id="phonetic-character" lang="ja">
-                        ${data.component}
-                        <div class="box-meaning">
-                            ${data.readings[0]}<br>
-                            <span lang="en">Phonetic</span>
-                        </div>
-                    </div>`));
-                if (data.radical) {
-                    div.appendChild(frag(
-                        `<div id="radical-character" lang="ja">
-                            ${data.component}
-                            <div class="box-meaning">
-                                ${data.readings[0]}<br>
-                                <span lang="en">${data.radical}</span>
-                            </div>
-                        </div>`));
+                    {
+                        const div = $("#phonetic-container");
+                        div.appendChild(
+                            frag(
+                                `<div id="phonetic-character" lang="ja">
+                                    ${data.component}
+                                    <div class="box-meaning">
+                                        ${data.readings[0]}<br>
+                                        <span lang="en">Phonetic</span>
+                                    </div>
+                                </div>`,
+                            ),
+                        );
+                        if (data.radical) {
+                            div.appendChild(
+                                frag(
+                                    `<div id="radical-character" lang="ja">
+                                        ${data.component}
+                                        <div class="box-meaning">
+                                            ${data.readings[0]}<br>
+                                            <span lang="en">${data.radical}</span>
+                                        </div>
+                                    </div>`,
+                                ),
+                            );
+                        }
+                        if (data.kanji) {
+                            div.appendChild(
+                                frag(
+                                    `<div class="box-character" lang="ja">
+                                        ${data.component}
+                                        <div class="box-meaning">
+                                            ${data.kanji[1]}<br>
+                                            <span lang="en">${data.kanji[0]}</span>
+                                        </div>
+                                    </div>`,
+                                ),
+                            );
+                        }
+                    }
+                    const div = $("#compound-container");
+                    for (const comp of data.compounds) {
+                        div.appendChild(
+                            frag(
+                                `<div class="box-character" lang="ja">
+                                    ${comp.character}
+                                    <div class="box-meaning">
+                                        ${comp.reading}<br>
+                                        <span lang="en">${comp.meaning}</span>
+                                    </div>
+                                </div>`,
+                            ),
+                        );
+                    }
+                    break;
                 }
-                if (data.kanji) {
-                    div.appendChild(frag(
-                        `<div class="box-character" lang="ja">
-                            ${data.component}
-                            <div class="box-meaning">
-                                ${data.kanji[1]}<br>
-                                <span lang="en">${data.kanji[0]}</span>
-                            </div>
-                        </div>`));
-                }
-            }
-            const div = $("#compound-container");
-            for (const comp of data.compounds) {
-                div.appendChild(frag(
-                    `<div class="box-character" lang="ja">
-                        ${comp.character}
-                        <div class="box-meaning">
-                            ${comp.reading}<br>
-                            <span lang="en">${comp.meaning}</span>
-                        </div>
-                    </div>`));
+                case "unprocessed":
+                    description.innerHTML = `
+                        The kanji ${jaTag("kanji", _.Characters)} has not been added to the WK
+                        Userscripts Keisei DB yet.
+                        Please wait for a future version.<br>`;
+                    break;
+                case "nonradical":
+                    description.innerHTML = `
+                        The radical ${jaTag("radical", _.Characters)} is not considered a
+                        phonetic mark.<br>`;
+                    break;
+                case "unknown":
+                    description.innerHTML = `
+                        The kanji ${jaTag("kanji", _.Characters)} has an unknown or contested origin,
+                        or its phonetic mark is too obscure to be useful.
+                        Stay tuned for more information in future versions of WK Userscripts
+                        Keisei.`;
+                    break;
+                default:
+                    description.innerHTML = `
+                        The kanji ${jaTag("kanji", _.Characters)} is not considered a
+                        semantic-phonetic composition.<br>
+                        Note: ${data.type}<br>`;
             }
             break;
         }
-        case "unprocessed":
-            description.innerHTML = `
-                The kanji ${jaTag("kanji", _.Characters)} has not been added to the WK
-                Userscripts Keisei DB yet.
-                Please wait for a future version.<br>`;
-            break;
-        case "nonradical":
-            description.innerHTML = `
-                The radical ${jaTag("radical", _.Characters)} is not considered a
-                phonetic mark.<br>`;
-            break;
-        case "unknown":
-            description.innerHTML = `
-                The kanji ${jaTag("kanji", _.Characters)} has an unknown or contested origin,
-                or its phonetic mark is too obscure to be useful.
-                Stay tuned for more information in future versions of WK Userscripts
-                Keisei.`;
-            break;
         default:
-            description.innerHTML = `
-                The kanji ${jaTag("kanji", _.Characters)} is not considered a
-                semantic-phonetic composition.<br>
-                Note: ${data.type}<br>`;
-        }
-        break;
-    }
-    default:
-        hide($("#section-phonetic-semantic"));
+            hide($("#section-phonetic-semantic"));
     }
 
     /* SCRIPT: Add Radical Combination Characters. */
@@ -291,23 +309,27 @@ export function setupBack() {
         }
 
         if (i + 1 !== compsLength) {
-            $("#combination").appendChild(frag(
-                "<p><div class=combination-plus><b>+<b/></div></p>"));
+            $("#combination").appendChild(
+                frag("<p><div class=combination-plus><b>+<b/></div></p>"),
+            );
         }
     }
 
     /* SCRIPT: Add Found in Vocabulary Characters. */
     for (const { characters, reading, meaning } of _.Found_in) {
-        $("#found-in-vocabulary-container").appendChild(frag(
-            `<div class="found-in-vocabulary-box" lang="ja">
-                <div class="found-in-voc">
-                    ${characters}
-                </div>
-                <div class="found-in-voc-reading">
-                    ${reading}<br>
-                    <span lang="en">${meaning}</span>
-                </div>
-            </div>`));
+        $("#found-in-vocabulary-container").appendChild(
+            frag(
+                `<div class="found-in-vocabulary-box" lang="ja">
+                    <div class="found-in-voc">
+                        ${characters}
+                    </div>
+                    <div class="found-in-voc-reading">
+                        ${reading}<br>
+                        <span lang="en">${meaning}</span>
+                    </div>
+                </div>`,
+            ),
+        );
     }
 
     if (_.Found_in.length === 0) {
@@ -322,7 +344,7 @@ export function setupBack() {
     if (typeans) {
         typedAnswer = "";
         typeans.innerHTML = typeans.innerHTML.replace(/<br.*/, "");
-        typeans.querySelectorAll(".typeGood, .typeBad").forEach(e => {
+        typeans.querySelectorAll(".typeGood, .typeBad").forEach((e) => {
             if (e.textContent === "-") return;
             typedAnswer += e.textContent;
         });
@@ -338,50 +360,59 @@ export function setupBack() {
     const correctText = $("#correct");
 
     switch (_.Card) {
-    case "Meaning": {
-        const capitalize = (iter: Iterable<string>): string[] => Array.from(iter,
-                                                                            (elem: string): string => elem.replace(/(^| )\w/g, c => c.toUpperCase()));
+        case "Meaning": {
+            const capitalize = (iter: Iterable<string>): string[] =>
+                Array.from(iter, (elem: string): string =>
+                    elem.replace(/(^| )\w/g, (c) => c.toUpperCase()),
+                );
 
-        correctAnswers = new Set(split(_.Meaning.toLowerCase(), ", "));
-        const [meaning, ...alternatives] = capitalize(correctAnswers);
+            correctAnswers = new Set(split(_.Meaning.toLowerCase(), ", "));
+            const [meaning, ...alternatives] = capitalize(correctAnswers);
 
-        const accepted = meaningWhitelist.difference(correctAnswers);
-        correctAnswers = correctAnswers.union(accepted);
+            const accepted = meaningWhitelist.difference(correctAnswers);
+            correctAnswers = correctAnswers.union(accepted);
 
-        correctText.innerHTML = `Primary: <b>${meaning}</b>`;
-        if (alternatives.length) {
-            correctText.insertAdjacentHTML("beforeend", `<br>
-                Alternative: <b>${alternatives.join(", ")}</b>`);
+            correctText.innerHTML = `Primary: <b>${meaning}</b>`;
+            if (alternatives.length) {
+                correctText.insertAdjacentHTML(
+                    "beforeend",
+                    `<br>
+                    Alternative: <b>${alternatives.join(", ")}</b>`,
+                );
+            }
+            if (accepted.size) {
+                correctText.insertAdjacentHTML(
+                    "beforeend",
+                    `<br>
+                    <details>
+                        <summary>Accepted:</summary>
+                        <b>${capitalize(accepted).join(", ")}</b>
+                    </details>`,
+                );
+            }
+            $<HTMLDetailsElement>("#section-meaning > details").open = true;
+            break;
         }
-        if (accepted.size) {
-            correctText.insertAdjacentHTML("beforeend", `<br>
-                <details>
-                    <summary>Accepted:</summary>
-                    <b>${capitalize(accepted).join(", ")}</b>
-                </details>`);
-        }
-        $<HTMLDetailsElement>("#section-meaning > details").open = true;
-        break;
-    }
-    case "Reading": {
-        correctAnswers = readingWhitelist;
-        const items = Array.from(correctAnswers, x => jaTag("reading", x));
-        correctText.innerHTML = items.join(" ");
+        case "Reading": {
+            correctAnswers = readingWhitelist;
+            const items = Array.from(correctAnswers, (x) => jaTag("reading", x));
+            correctText.innerHTML = items.join(" ");
 
-        $("#section-phonetic-semantic").after($("#section-meaning"));
-        $<HTMLDetailsElement>("#section-reading > details").open = true;
-    }
+            $("#section-phonetic-semantic").after($("#section-meaning"));
+            $<HTMLDetailsElement>("#section-reading > details").open = true;
+        }
     }
 
     let blacklist = new Set();
     if (_.Card === "Meaning") {
-        blacklist = new Set(split(_.Meaning_Blacklist, ", ")
-            .map(s => s.toLowerCase()));
+        blacklist = new Set(split(_.Meaning_Blacklist, ", ").map((s) => s.toLowerCase()));
     }
 
-    function checkTypos(answers: Set<string>,
-                        expected: Set<string>,
-                        mangle = (x: string): string => x) {
+    function checkTypos(
+        answers: Set<string>,
+        expected: Set<string>,
+        mangle = (x: string): string => x,
+    ) {
         const lang = _.Card === "Reading" ? ' lang="ja"' : "";
         let found = 0;
         const typos = $("#typos");
@@ -392,12 +423,13 @@ export function setupBack() {
             for (const exp of expected) {
                 if (likelyTypo(mangle(exp), mangle(ans))) {
                     found++;
-                    typos.insertAdjacentHTML("beforeend", `
-                        <div class="typo">
+                    typos.insertAdjacentHTML(
+                        "beforeend",
+                        `<div class="typo">
                             Did you mean <span class="typo-expected"${lang}>${escapeHTML(exp)}</span>
                             instead of <span class="typo-ans"${lang}>${escapeHTML(ans)}</span>?
-                        </div>
-                    `);
+                        </div>`,
+                    );
                 }
             }
         }
@@ -416,8 +448,7 @@ export function setupBack() {
         }
         $("#typeans").replaceWith(answerDiv);
 
-        correctAnswers = new Set(
-            Array.from(correctAnswers, a => mangleAnswer(stripHTML(a))));
+        correctAnswers = new Set(Array.from(correctAnswers, (a) => mangleAnswer(stripHTML(a))));
 
         const answers = new Set<string>(split(typedAnswerLower, /[、,]\s*/));
         if (answers.isSubsetOf(correctAnswers)) {

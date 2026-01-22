@@ -6,7 +6,6 @@ import { pipeline } from "node:stream/promises";
 
 import { deleteAsync } from "del";
 import { dest, lastRun, parallel, series, src, watch } from "gulp";
-import eslint from "gulp-eslint-new";
 import htmlhint from "gulp-htmlhint";
 import jsonEditor from "gulp-json-editor";
 import prettyError from "gulp-prettyerror";
@@ -28,13 +27,8 @@ const tsProject = ts.createProject("tsconfig.addon.json");
 const files = {
     types_ts: "ankiwanikanisync/data/files/types.ts",
     types_py: "ankiwanikanisync/types.py",
-    py: [
-        "ankiwanikanisync/**/*.py",
-        "!ankiwanikanisync/pitch/*.py",
-    ],
-    py_tests: [
-        "tests/**/*.py",
-    ],
+    py: ["ankiwanikanisync/**/*.py", "!ankiwanikanisync/pitch/*.py"],
+    py_tests: ["tests/**/*.py"],
     manifest: "ankiwanikanisync/manifest.json",
     db: [
         "ankiwanikanisync/**/*.(json|csv|pickle).xz",
@@ -42,22 +36,14 @@ const files = {
         "ankiwanikanisync/py.typed",
     ],
     // Note: @(data) is a hack to get the correct glob root.
-    ts: [
-        "ankiwanikanisync/@(data)/**/*.ts",
-        "!**/*.d.ts",
-    ],
+    ts: ["ankiwanikanisync/@(data)/**/*.ts", "!**/*.d.ts"],
     js: ["ankiwanikanisync/@(data)/**/*.js"],
     scss: ["ankiwanikanisync/@(data)/**/*.scss"],
     media: ["ankiwanikanisync/@(data)/files/**/*.(woff2|png)"],
     html: ["ankiwanikanisync/@(data)/**/*.html"],
     dist: "dist/ankiwanikanisync/",
-    assets_js: [
-        "dist/ankiwanikanisync/data/files/*.js",
-    ],
-    assets_non_js: [
-        "dist/ankiwanikanisync/data/files/*",
-        "!**/!(_wanakana.min).js",
-    ],
+    assets_js: ["dist/ankiwanikanisync/data/files/*.js"],
+    assets_non_js: ["dist/ankiwanikanisync/data/files/*", "!**/!(_wanakana.min).js"],
     assets_dir: "dist/ankiwanikanisync/data/files/",
     assets_dist: "dist/assets",
 };
@@ -65,20 +51,6 @@ const files = {
 const watchOpts = {
     delay: 200,
 };
-
-export function lint_eslint() {
-    return pipeline(
-        src([
-            ...files.html,
-            ...files.js,
-            ...files.ts,
-        ], { since: lastRun(lint_eslint) }),
-        prettyError(),
-        eslint(),
-        eslint.format(),
-        eslint.failAfterError(),
-    );
-}
 
 export function lint_htmlhint() {
     return pipeline(
@@ -109,6 +81,10 @@ export function lint_oxlint() {
     return exec`pnpm oxlint --type-aware`;
 }
 
+export function lint_oxfmt() {
+    return exec`pnpm oxfmt --check`;
+}
+
 export function lint_zmypy() {
     return exec`uv run zmypy`;
 }
@@ -116,7 +92,7 @@ export function lint_zmypy() {
 export async function generate_types() {
     const srcs = [files.types_ts, "scripts/munge_types.py", "gulpfile.ts"];
     const dest_st = await fs.stat(files.types_py);
-    if (await newestMtime(srcs) <= dest_st.mtimeMs) {
+    if ((await newestMtime(srcs)) <= dest_st.mtimeMs) {
         return;
     }
 
@@ -137,14 +113,6 @@ export function watch_types() {
     return watch([files.types_ts], watchOpts, generate_types);
 }
 
-export function watch_eslint() {
-    return watch([
-        ...files.html,
-        ...files.js,
-        ...files.ts,
-    ], watchOpts, lint_eslint);
-}
-
 export function watch_htmlhint() {
     return watch(files.html, watchOpts, lint_htmlhint);
 }
@@ -161,7 +129,14 @@ export function watch_zmypy() {
     return watch([...files.py, ...files.py_tests], watchOpts, lint_zmypy);
 }
 
-export const lint = parallel(lint_eslint, lint_htmlhint, lint_oxlint, lint_ruff, lint_stylelint, lint_zmypy);
+export const lint = parallel(
+    lint_htmlhint,
+    lint_oxfmt,
+    lint_oxlint,
+    lint_ruff,
+    lint_stylelint,
+    lint_zmypy,
+);
 
 export function build_scss() {
     return pipeline(
@@ -190,27 +165,20 @@ export async function build_static() {
     );
 
     return pipeline(
-        src([
-            ...files.html,
-            ...files.js,
-            ...files.media,
-            ...files.db,
-            ...files.py,
-        ], { encoding: false }),
+        src([...files.html, ...files.js, ...files.media, ...files.db, ...files.py], {
+            encoding: false,
+        }),
         changed(files.dist),
         dest(files.dist),
     );
 }
 
 export function watch_static() {
-    return watch([
-        ...files.html,
-        ...files.js,
-        files.manifest,
-        ...files.media,
-        ...files.db,
-        ...files.py,
-    ], watchOpts, build_static);
+    return watch(
+        [...files.html, ...files.js, files.manifest, ...files.media, ...files.db, ...files.py],
+        watchOpts,
+        build_static,
+    );
 }
 
 export function build_ts() {
@@ -218,10 +186,7 @@ export function build_ts() {
         src(files.ts, { sourcemaps: true }),
         changed(files.dist, {
             extension: ".js",
-            extraDeps: [
-                "tsconfig.json",
-                "tsconfig.addon.json",
-            ],
+            extraDeps: ["tsconfig.json", "tsconfig.addon.json"],
         }),
         tsProject(),
         mungeSourceMaps(),
@@ -249,32 +214,15 @@ export function export_non_js_assets() {
     );
 }
 
-export const export_assets = parallel(
-    export_js_assets,
-    export_non_js_assets,
-);
+export const export_assets = parallel(export_js_assets, export_non_js_assets);
 
 export const build = series(
-    parallel(
-        clean,
-        generate_types,
-    ),
-    parallel(
-        build_scss,
-        build_static,
-        build_ts,
-        lint,
-    ),
+    parallel(clean, generate_types),
+    parallel(build_scss, build_static, build_ts, lint),
     export_assets,
 );
 
-export const build_quick = series(
-    generate_types,
-    parallel(
-        build_scss,
-        build_static,
-        build_ts,
-    ));
+export const build_quick = series(generate_types, parallel(build_scss, build_static, build_ts));
 
 function getInstallPath(): string {
     if (process.env.ANKIWANIKANISYNC_INSTALL_PATH) {
@@ -283,16 +231,14 @@ function getInstallPath(): string {
     const home = os.homedir();
     let dir: string;
     switch (os.platform()) {
-    case "darwin":
-        dir = path.join(home, "Library/Application Support/Anki2");
-        break;
-    case "win32":
-        dir = path.join(process.env.APPDATA, "Anki2");
-        break;
-    default:
-        dir = path.join(
-            process.env.XDG_DATA_HOME || path.join(home, ".local/share/"),
-            "Anki2");
+        case "darwin":
+            dir = path.join(home, "Library/Application Support/Anki2");
+            break;
+        case "win32":
+            dir = path.join(process.env.APPDATA, "Anki2");
+            break;
+        default:
+            dir = path.join(process.env.XDG_DATA_HOME || path.join(home, ".local/share/"), "Anki2");
     }
     return path.join(dir, "addons21/ankiwanikanisync");
 }
@@ -303,9 +249,7 @@ function relativePath(pathStr: string): string {
 
 function doInstall() {
     const destDir = `${relativePath(getInstallPath())}/`;
-    return src(`${files.dist}**/*`, { encoding: false })
-        .pipe(changed(destDir))
-        .pipe(dest(destDir));
+    return src(`${files.dist}**/*`, { encoding: false }).pipe(changed(destDir)).pipe(dest(destDir));
 }
 
 export const install = series(build, doInstall);
@@ -338,13 +282,7 @@ export function watch_dist() {
     return watch(`${files.dist}**/*`, watchOpts, doInstall);
 }
 
-export const watch_lint = parallel(
-    watch_eslint,
-    watch_htmlhint,
-    watch_ruff,
-    watch_stylelint,
-    watch_zmypy,
-);
+export const watch_lint = parallel(watch_htmlhint, watch_ruff, watch_stylelint, watch_zmypy);
 
 export const watch_all = parallel(
     watch_scss,

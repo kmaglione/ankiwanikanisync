@@ -6,11 +6,26 @@ declare module "webdriverio" {
     }
 }
 
-export type WdioCheckElementMethodOptions = Parameters<ExpectWebdriverIO.Matchers<void, ChainablePromiseElement>["toMatchElementSnapshot"]>[1];
+export type WdioCheckElementMethodOptions = Parameters<
+    ExpectWebdriverIO.Matchers<void, ChainablePromiseElement>["toMatchElementSnapshot"]
+>[1];
 
-export async function matchElementSnapshot(element: ChainablePromiseElement, tag: string, expectedResult?: number, options?: WdioCheckElementMethodOptions): Promise<void>;
-export async function matchElementSnapshot(element: ChainablePromiseElement, tag: string, options?: WdioCheckElementMethodOptions): Promise<void>;
-export async function matchElementSnapshot(element: ChainablePromiseElement, tag: string, ...args: unknown[]): Promise<void> {
+export async function matchElementSnapshot(
+    element: ChainablePromiseElement,
+    tag: string,
+    expectedResult?: number,
+    options?: WdioCheckElementMethodOptions,
+): Promise<void>;
+export async function matchElementSnapshot(
+    element: ChainablePromiseElement,
+    tag: string,
+    options?: WdioCheckElementMethodOptions,
+): Promise<void>;
+export async function matchElementSnapshot(
+    element: ChainablePromiseElement,
+    tag: string,
+    ...args: unknown[]
+): Promise<void> {
     for (let i = 0; i < 4; i++) {
         await element.scrollIntoView();
     }
@@ -23,7 +38,11 @@ export async function matchElementSnapshot(element: ChainablePromiseElement, tag
     if (typeof args[i] === "object") {
         options = args[i++] as WdioCheckElementMethodOptions;
     }
-    return expect(element).toMatchElementSnapshot(tag, expectedResult, options) as unknown as Promise<void>;
+    return expect(element).toMatchElementSnapshot(
+        tag,
+        expectedResult,
+        options,
+    ) as unknown as Promise<void>;
 }
 
 type MethodDecorator = (target: any, propertyKey: string, desc: PropertyDescriptor) => void;

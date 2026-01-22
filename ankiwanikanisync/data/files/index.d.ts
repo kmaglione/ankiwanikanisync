@@ -32,13 +32,14 @@ export interface TemplateFields {
     raw_data: WKSubject;
 }
 
-type DeepReadonly_<T>
-    = T extends (infer V)[] ? readonly DeepReadonly<V>[]
-    : T extends object ? Readonly<{ [K in keyof T]: DeepReadonly<T[K]> }>
-    : T;
+type DeepReadonly_<T> = T extends (infer V)[]
+    ? readonly DeepReadonly<V>[]
+    : T extends object
+      ? Readonly<{ [K in keyof T]: DeepReadonly<T[K]> }>
+      : T;
 
-export type DeepReadonly<T>
-    = T extends [...infer U extends unknown[]] ? readonly [...DeepReadonly_<U>]
+export type DeepReadonly<T> = T extends [...infer U extends unknown[]]
+    ? readonly [...DeepReadonly_<U>]
     : DeepReadonly_<T>;
 
 declare global {

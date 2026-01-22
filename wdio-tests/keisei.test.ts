@@ -1,8 +1,8 @@
+import imp from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
+import keisei from "../dist/fixtures/tests.test_importer.test_import_keisei.json" with { type: "json" };
 import { card } from "./card.ts";
 import type { CardType } from "./card.ts";
 import { matchElementSnapshot } from "./util.ts";
-import imp from "../dist/fixtures/tests.test_importer.test_import_fields.json" with { type: "json" };
-import keisei from "../dist/fixtures/tests.test_importer.test_import_keisei.json" with { type: "json" };
 
 const notes = [
     keisei.kanji.字,
@@ -39,9 +39,15 @@ for (const cardType of ["Meaning", "Reading"] satisfies CardType[]) {
                             // correctly, for some reason.
                             this.skip();
                         }
-                        await matchElementSnapshot($("#phonetic-semantic-description"), `keisei-explanation-${char}-${cardType}`);
-                        if (await $("#phonetic-semantic-container").getSize("height") > 0) {
-                            await matchElementSnapshot($("#phonetic-semantic-container"), `keisei-components-${char}-${cardType}`);
+                        await matchElementSnapshot(
+                            $("#phonetic-semantic-description"),
+                            `keisei-explanation-${char}-${cardType}`,
+                        );
+                        if ((await $("#phonetic-semantic-container").getSize("height")) > 0) {
+                            await matchElementSnapshot(
+                                $("#phonetic-semantic-container"),
+                                `keisei-components-${char}-${cardType}`,
+                            );
                         }
                     });
                 });
