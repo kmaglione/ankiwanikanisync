@@ -1,7 +1,6 @@
 import path from "node:path";
 
 import { includeIgnoreFile } from "@eslint/compat";
-import type { RuleConfig } from "@eslint/core";
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
@@ -12,12 +11,6 @@ import importPlugin from "eslint-plugin-import";
 import globals from "globals";
 import ts from "typescript-eslint";
 
-const noUnusedVars: RuleConfig = ["error", {
-    argsIgnorePattern: "^_",
-    caughtErrorsIgnorePattern: "^_",
-    varsIgnorePattern: "^_",
-}];
-
 const allGlobals = {
     ...globals.browser,
     pycmd: "readonly",
@@ -25,7 +18,6 @@ const allGlobals = {
 
 const jsBase: Config = {
     rules: {
-        eqeqeq: ["error", "always", { null: "ignore" }],
         "import/no-unresolved": "off",
         "import/order": [
             "error",
@@ -79,19 +71,13 @@ export default defineConfig([
     {
         files: ["**/*.{js,mjs,cjs}"],
         plugins: { js, import: importPlugin },
-        extends: ["js/recommended", jsBase],
+        extends: [jsBase],
         languageOptions: { globals: allGlobals },
-        rules: {
-            "no-unused-vars": noUnusedVars,
-        },
     },
     {
         files: ["**/*.{ts,mts}"],
         plugins: { js, ts },
         extends: [
-            "js/recommended",
-            "ts/recommendedTypeChecked",
-            importPlugin.flatConfigs.recommended,
             importPlugin.flatConfigs.typescript,
             jsBase,
         ],
@@ -102,17 +88,10 @@ export default defineConfig([
                 projectService: true,
             },
         },
-        rules: {
-            "no-unused-vars": "off",
-            "@typescript-eslint/no-unused-vars": noUnusedVars,
-            "@typescript-eslint/no-explicit-any": "off",
-            "@typescript-eslint/prefer-readonly": "error",
-        },
     },
     {
         files: ["**/*.html"],
         plugins: { js, html },
-        extends: ["js/recommended"],
         languageOptions: { globals: allGlobals },
         rules: {
             "no-constant-binary-expression": "off",

@@ -229,7 +229,6 @@ export interface WKVocabData extends WKAmalgumData, WKVocabBase, WKReadable {
     reading_mnemonic: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface WKKanaVocabData extends WKVocabBase {}
 
 export type WKSubjectData

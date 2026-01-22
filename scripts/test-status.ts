@@ -144,7 +144,7 @@ function emitSuite(node: TreeNode, parent?: TreeNode) {
         attr += " open";
     }
 
-    let name = node.name;
+    let { name } = node;
     if (parent && name.startsWith(parent.name + ".")) {
         name = name.substring(parent.name.length + 1);
     }

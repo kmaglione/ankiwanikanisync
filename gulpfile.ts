@@ -105,6 +105,10 @@ export function lint_ruff() {
     }
 }
 
+export function lint_oxlint() {
+    return exec`pnpm oxlint --type-aware`;
+}
+
 export function lint_zmypy() {
     return exec`uv run zmypy`;
 }
@@ -157,13 +161,13 @@ export function watch_zmypy() {
     return watch([...files.py, ...files.py_tests], watchOpts, lint_zmypy);
 }
 
-export const lint = parallel(lint_eslint, lint_htmlhint, lint_ruff, lint_stylelint, lint_zmypy);
+export const lint = parallel(lint_eslint, lint_htmlhint, lint_oxlint, lint_ruff, lint_stylelint, lint_zmypy);
 
 export function build_scss() {
     return pipeline(
         src(files.scss, { sourcemaps: true }),
         changed(files.dist, { extension: ".css" }),
-        // eslint-disable-next-line @typescript-eslint/unbound-method
+        // oxlint-disable-next-line typescript-eslint(unbound-method)
         sass().on("error", sass.logError),
         mungeSourceMaps({ sourceRoot: "../../ankiwanikanisync" }),
         dest(files.dist, { sourcemaps: true }),

@@ -70,6 +70,8 @@
     "mocha-ctrf-json-reporter": "https://github.com/kmaglione/mocha-ctrf-json-reporter/releases/download/v0.0.11/mocha-ctrf-json-reporter.tgz",
     "node-stream-zip": "^1.15.0",
     "nyc": "^17.1.0",
+    "oxlint": "^1.41.0",
+    "oxlint-tsgolint": "^0.11.1",
     "sass": "^1.97.2",
     "stylelint": "^16.26.1",
     "stylelint-config-standard": "^39.0.1",

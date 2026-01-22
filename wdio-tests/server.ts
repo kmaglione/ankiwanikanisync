@@ -26,7 +26,7 @@ class Server {
         });
     }
 
-    async handleRequest(req: http.IncomingMessage, res: http.ServerResponse<http.IncomingMessage>) {
+    async handleRequest(req: http.IncomingMessage, res: http.ServerResponse) {
         if (req.method !== "GET" || !req.url) {
             res.writeHead(405);
             res.end("405 Method not allowed");

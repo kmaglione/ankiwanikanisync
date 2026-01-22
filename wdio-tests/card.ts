@@ -1,9 +1,9 @@
 import { $, browser } from "@wdio/globals";
 import { Key } from "webdriverio";
 
+import { step } from "./util.ts";
 import { assert } from "../ankiwanikanisync/data/files/_wk3_util.ts";
 import tmpl from "../dist/fixtures/templates.json" with { type: "json" };
-import { step } from "./util.ts";
 
 export type Fields = Record<string, string | number | object | null>;
 
@@ -171,7 +171,7 @@ export class Card {
         const input = $("#typeans");
         await input.setValue("");
         await input.click();
-        await browser.keys([...val, Key.Enter]);
+        await browser.keys([...val.split(""), Key.Enter]);
 
         return this.checkAnswer();
     }
