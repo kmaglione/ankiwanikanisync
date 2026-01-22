@@ -26,6 +26,7 @@ class Prop[T]:
         return inst.config.get(self.name, self.default_value)
 
     def __set__(self, inst: WKConfig, value: T):
+        inst._config = None
         inst.config[self.name] = value
         mw.addonManager.writeConfig(__name__, inst.config)
 
