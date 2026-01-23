@@ -115,7 +115,8 @@ function testLine(test: Test): string {
 }
 
 function emitTest(test: Test) {
-    if (test.status === "failed") {
+    const needDetails = test.status === "failed";
+    if (needDetails) {
         emit("<details open><summary>");
     }
 
@@ -123,10 +124,12 @@ function emitTest(test: Test) {
         `${statusIcon(test.status)} <a href="${BASE_URL}/${testPath(test)}${testLine(test)}">${test.name}</a> ${duration(test.duration)}\n`,
     );
 
-    if (test.status !== "passed") {
+    if (needDetails) {
         emit("</summary>\n");
         emit("<blockquote>");
-        emit(`${test.message}<br>\n`);
+        if (test.message) {
+            emit(`${test.message}<br>\n`);
+        }
         if (test.trace) {
             emit(`\n${CODE}\n${test.trace.trimEnd()}\n${CODE}\n\n`);
         }
