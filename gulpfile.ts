@@ -249,7 +249,7 @@ function relativePath(pathStr: string): string {
 
 function doInstall() {
     const destDir = `${relativePath(getInstallPath())}/`;
-    return src(`${files.dist}**/*`, { encoding: false }).pipe(changed(destDir)).pipe(dest(destDir));
+    return pipeline(src(`${files.dist}**/*`, { encoding: false }), changed(destDir), dest(destDir));
 }
 
 export const install = series(build, doInstall);
