@@ -244,7 +244,7 @@ function getInstallPath(): string {
 }
 
 function relativePath(pathStr: string): string {
-    return path.relative(import.meta.dirname, pathStr).replace("\\", "/");
+    return path.relative(import.meta.dirname, pathStr).replaceAll("\\", "/");
 }
 
 function doInstall() {

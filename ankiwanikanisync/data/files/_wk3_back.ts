@@ -337,7 +337,7 @@ export function setupBack() {
     }
 
     /* SCRIPT: Check the answer  */
-    const mangleAnswer = (ans: string) => ans.toLowerCase().replace("'", "");
+    const mangleAnswer = (ans: string) => ans.toLowerCase().replaceAll("'", "");
 
     const typeans = $("#typeans");
     let typedAnswer: string, typedAnswerLower: string;
