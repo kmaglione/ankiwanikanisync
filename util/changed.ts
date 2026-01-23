@@ -3,7 +3,7 @@ import path from "node:path";
 
 import gulpChanged, { compareLastModifiedTime } from "gulp-changed";
 import type { Destination, Options } from "gulp-changed";
-import File from "vinyl";
+import type File from "vinyl";
 
 const root = path.join(import.meta.dirname, "..");
 

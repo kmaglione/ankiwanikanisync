@@ -25,6 +25,7 @@
     "@types/gulp-plumber": "^0.0.37",
     "@types/gulp-sass": "^6.0.0",
     "@types/mocha": "^10.0.10",
+    "@types/vinyl": "^2.0.12",
     "@wdio/allure-reporter": "^9.22.0",
     "@wdio/browser-runner": "^9.23.0",
     "@wdio/cli": "^9.23.0",
