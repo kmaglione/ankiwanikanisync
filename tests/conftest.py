@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import functools
 import importlib
 import json
@@ -38,7 +39,11 @@ with (res / "config.json").open("r") as f:
     # Mocking for this is not implemented yet
     config["FETCH_CONTEXT_PATTERNS"] = False
     config["SYNC_ALL"] = True
-    aqt.mw.addonManager.getConfig.return_value = config
+
+    aqt.mw.addonManager.getConfig.side_effect = lambda name: copy.deepcopy(config)
+    aqt.mw.addonManager.writeConfig.side_effect = lambda name, val: config.update(
+        copy.deepcopy(val)
+    )
 
 aqt.mw.progress.want_cancel.return_value = False
 
