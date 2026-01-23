@@ -1,8 +1,16 @@
 from __future__ import annotations
 
-from typing import Any, TypedDict
+import json
+import pathlib
+from typing import Any, Final, TypedDict
 
 from aqt import mw
+
+ROOT_DIR: Final = pathlib.Path(__file__).parent
+
+type JSONValue = float | str | bool | JSONArray | JSONObject
+type JSONArray = list[JSONValue]
+type JSONObject = dict[str, JSONValue]
 
 
 class TimeDeltaArgs(TypedDict, total=False):
@@ -40,6 +48,16 @@ class WKConfig(object):
             self._config = mw.addonManager.getConfig(__name__)
         assert self._config is not None
         return self._config
+
+    def update_doc_strings(self) -> None:
+        with (ROOT_DIR / "config.json").open("r") as f:
+            defaults: JSONObject = json.load(f)
+
+        for k, v in defaults.items():
+            if k.endswith("__doc__"):
+                self.config[k] = v
+
+        mw.addonManager.writeConfig(__name__, self.config)
 
     AUTO_SYNC = Prop[bool](False)
     DECK_NAME = Prop[str]("WaniKani Sync")

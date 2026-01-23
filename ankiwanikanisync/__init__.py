@@ -32,6 +32,7 @@ class Hooks:
         ui.init()
 
         if config._version != __version__:
+            config.update_doc_strings()
             importer.update_html()
 
             config._version = __version__
