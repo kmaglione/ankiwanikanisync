@@ -14,6 +14,7 @@ jobs:
     env:
       AWKS_ENV: github-workflow
       GITHUB_ACTIONS: true
+      HUSKY: 0
 
     strategy:
       matrix:

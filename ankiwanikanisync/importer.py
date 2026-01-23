@@ -96,8 +96,10 @@ def sanitize(val: str) -> str:
     >>> sanitize(r"${")
     '\\${'
     """
+
     def repl(m: re.Match) -> str:
-        return f'{m[1]}{m[1]}{fr"\{m[2]}" if m[2] else ""}'
+        return f"{m[1]}{m[1]}{rf'\{m[2]}' if m[2] else ''}"
+
     return san_re.sub(repl, val)
 
 

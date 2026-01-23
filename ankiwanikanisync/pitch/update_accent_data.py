@@ -29,9 +29,7 @@ type HirasDict = dict[tuple[str, ...], tuple[int, ...]]
 type AccentsDict = dict[str, HirasDict]
 
 session = requests.Session()
-session.mount(
-    "https://", HTTPAdapter(max_retries=Retry(total=50, backoff_factor=0.5))
-)
+session.mount("https://", HTTPAdapter(max_retries=Retry(total=50, backoff_factor=0.5)))
 
 dedups = dict[object, object]()
 
@@ -90,7 +88,7 @@ def fetch_10ten_data() -> AccentsDict:
             for reading in data["k"]:
                 for pair in zip(rn, rmn):
                     if (pair[0],) not in res[reading]:
-                        res[dedup(reading)][dedup(pair[0]),] = pair[1],
+                        res[dedup(reading)][dedup(pair[0]),] = (pair[1],)
 
     return res
 
@@ -122,9 +120,7 @@ def fetch_wadoku_data() -> AccentsDict:
     res: AccentsDict = defaultdict(dict)
 
     for child in root.findall("entry", ns):
-        orths = [
-            orth.text for orth in child.findall("form/orth", ns) if orth.text
-        ]
+        orths = [orth.text for orth in child.findall("form/orth", ns) if orth.text]
         if not orths:
             continue
 
@@ -143,7 +139,7 @@ def fetch_wadoku_data() -> AccentsDict:
         if len(sub_accents) == 1 and len(hiras) > 1:
             # Sometimes there's multiple accent patterns, but the default
             # spans the whole reading
-            hiras = dedup("".join(hiras)),
+            hiras = (dedup("".join(hiras)),)
         elif len(sub_accents) != len(hiras):
             # Invalid config, should not happen
             raise Exception(
