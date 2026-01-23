@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_size = 4
+indent_style = space
+trim_trailing_whitespace = true
+insert_final_newline = true
+spelling_language = en-US
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.json]
+indent_size = 2
+
+[*.py]
+max_line_length = 88
+
+[*.{m,}{j,t}s]
+max_line_length = 100
+
+[*.diff]
+trim_trailing_whitespace = false
+
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = 80
