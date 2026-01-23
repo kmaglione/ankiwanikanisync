@@ -130,7 +130,7 @@ const badges = [
     }),
     await makeStatusBadge({
         label: "lint",
-        steps: ["lint"],
+        steps: ["build_ts", "lint"],
     }),
     await makeBadge({
         label: "version",

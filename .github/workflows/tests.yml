@@ -89,10 +89,10 @@ jobs:
         id: install
         run: uv sync
 
-      - name: Lint
+      - name: TypeScript
         if: ${{ !cancelled() && steps.install.conclusion == 'success' }}
-        id: lint
-        run: pnpm gulp lint build_ts
+        id: build_ts
+        run: pnpm gulp build_ts
 
       - name: Build
         id: build
@@ -116,6 +116,13 @@ jobs:
               --cov-report=html       \
               --cov-report=lcov       \
               --cov-report=term-missing
+
+      # Note: This has to happen after pytest runs, or oxlint won't have
+      # access to JSON fixture data that it needs for type checking.
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' }}
+        id: lint
+        run: pnpm gulp lint
 
       - name: Test with mocha
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
